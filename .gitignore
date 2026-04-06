@@ -1,0 +1,36 @@
+*.iml
+.gradle
+/local.properties
+/.idea
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+
+# Kotlin
+*.class
+*.jar
+*.war
+
+# Android
+/app/build/
+/app/.cxx/
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# Proguard
+proguard/
+*.map
+
+# Log
+*.log
+
+# Temp
+*.tmp
+*.bak
+*.swp
+*~.nib
