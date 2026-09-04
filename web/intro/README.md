@@ -39,6 +39,16 @@ zachowuje się nad treścią serwisu.
 2. Panel WP → **Wtyczki → Dodaj nową → Wyślij wtyczkę na serwer** → wybierz plik → **Zainstaluj**.
 3. **Włącz wtyczkę.** To wszystko — animacja działa na całym serwisie.
 
+Paczka waży ok. 1,5 MB. Jeśli hosting ma niższy limit wysyłki plików i panel
+odmówi przyjęcia archiwum, rozpakuj je i wgraj katalog `asc-intro/` przez FTP
+do `wp-content/plugins/` — wtyczka pojawi się na liście do włączenia.
+
+Wtyczka oznacza swój skrypt atrybutami `data-no-optimize`, `data-no-defer`,
+`data-no-minify` i `data-cfasync="false"`, więc WP Rocket, LiteSpeed Cache,
+Autoptimize, SG Optimizer i Cloudflare Rocket Loader zostawiają go w spokoju.
+Jest to potrzebne, bo skrypt musi wykonać się w `<head>` przed wyrysowaniem
+strony — odroczony spowodowałby mignięcie treści serwisu przed animacją.
+
 Wtyczka nie ma ekranu ustawień; zachowanie zmienia się filtrami w
 `functions.php` motywu potomnego:
 

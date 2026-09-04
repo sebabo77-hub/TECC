@@ -115,6 +115,28 @@ function asc_intro_enqueue_assets() {
 add_action( 'wp_enqueue_scripts', 'asc_intro_enqueue_assets', 5 );
 
 /**
+ * Wtyczki optymalizujące (WP Rocket, LiteSpeed, Autoptimize, SG Optimizer,
+ * Cloudflare Rocket Loader) domyślnie odraczają wszystkie skrypty. Ten musi
+ * wykonać się w <head>, zanim strona się wyrysuje — inaczej treść serwisu
+ * mignie na ułamek sekundy przed animacją. Poniższe atrybuty to standardowe
+ * oznaczenia „nie ruszaj tego skryptu", rozpoznawane przez te wtyczki.
+ *
+ * @param string $tag    Znacznik <script>.
+ * @param string $handle Uchwyt skryptu.
+ * @return string
+ */
+function asc_intro_keep_script_blocking( $tag, $handle ) {
+	if ( 'asc-intro' !== $handle ) {
+		return $tag;
+	}
+
+	$attributes = ' data-no-optimize="1" data-no-defer="1" data-no-minify="1" data-cfasync="false" ';
+
+	return str_replace( ' src=', $attributes . 'src=', $tag );
+}
+add_filter( 'script_loader_tag', 'asc_intro_keep_script_blocking', 10, 2 );
+
+/**
  * Podpowiedź dla przeglądarki, żeby wcześniej nawiązała połączenie po plik wideo.
  *
  * @param array  $hints Lista adresów.
