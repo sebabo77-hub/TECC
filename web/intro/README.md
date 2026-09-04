@@ -49,6 +49,13 @@ Autoptimize, SG Optimizer i Cloudflare Rocket Loader zostawiają go w spokoju.
 Jest to potrzebne, bo skrypt musi wykonać się w `<head>` przed wyrysowaniem
 strony — odroczony spowodowałby mignięcie treści serwisu przed animacją.
 
+Motywy z ręcznie pisanymi szablonami (na strzelnicadomaniow.pl są to
+`front-page.php` oraz landingi Wrocław/Oława) budują `<head>` od zera i nie
+wołają `wp_head()` — kolejka `wp_enqueue_script()` nigdy się tam nie drukuje.
+Wtyczka wykrywa taki przypadek: buforuje wyjście i dokłada swoje znaczniki tuż
+przed `</head>`, ale tylko wtedy, gdy jeszcze ich nie ma. Na szablonach z
+poprawnym `wp_head()` nic się nie zmienia i nic się nie dubluje.
+
 Wtyczka nie ma ekranu ustawień; zachowanie zmienia się filtrami w
 `functions.php` motywu potomnego:
 

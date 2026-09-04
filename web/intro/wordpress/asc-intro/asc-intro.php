@@ -115,6 +115,77 @@ function asc_intro_enqueue_assets() {
 add_action( 'wp_enqueue_scripts', 'asc_intro_enqueue_assets', 5 );
 
 /**
+ * Zapasowe wpięcie dla szablonów, które nie wywołują wp_head().
+ *
+ * Motyw strzelnicadomaniow.pl ma ręcznie pisane szablony (front-page.php,
+ * landingi), które budują <head> od zera i nie wołają wp_head(). Kolejka
+ * wp_enqueue_script() nigdy się tam nie drukuje, więc animacja by nie ruszyła
+ * akurat na stronie głównej. Buforujemy wyjście i — tylko jeśli znaczników
+ * jeszcze nie ma — dokładamy je tuż przed </head>.
+ *
+ * Gdy szablon wywołuje wp_head() normalnie, funkcja niczego nie zmienia.
+ */
+function asc_intro_buffer_start() {
+	if ( ! asc_intro_should_load() ) {
+		return;
+	}
+
+	ob_start( 'asc_intro_inject_fallback' );
+}
+add_action( 'template_redirect', 'asc_intro_buffer_start', 1 );
+
+/**
+ * Wstawia <link> i <script> przed </head>, jeśli wp_head() ich nie wydrukowało.
+ *
+ * @param string $html Cała odpowiedź HTML.
+ * @return string
+ */
+function asc_intro_inject_fallback( $html ) {
+	// Nie ruszamy odpowiedzi, które nie są stroną HTML.
+	if ( ! is_string( $html ) || '' === $html ) {
+		return $html;
+	}
+
+	$head_end = stripos( $html, '</head>' );
+	if ( false === $head_end ) {
+		return $html;
+	}
+
+	// wp_head() zadziałało — nie dublujemy.
+	if ( false !== strpos( $html, 'asc-intro.js' ) ) {
+		return $html;
+	}
+
+	$dir = plugin_dir_path( __FILE__ );
+	$url = plugin_dir_url( __FILE__ );
+
+	$config = apply_filters(
+		'asc_intro_config',
+		array(
+			'basePath'  => $url . 'assets/',
+			'frequency' => 'session',
+		)
+	);
+
+	$css = esc_url( $url . 'asc-intro.css?ver=' . asc_intro_asset_version( $dir . 'asc-intro.css' ) );
+	$js  = esc_url( $url . 'asc-intro.js?ver=' . asc_intro_asset_version( $dir . 'asc-intro.js' ) );
+
+	// Te same atrybuty co w asc_intro_keep_script_blocking() — skrypt musi
+	// wykonać się w <head>, zanim strona się wyrysuje.
+	$tags = sprintf(
+		"\n<link rel=\"stylesheet\" id=\"asc-intro-css\" href=\"%s\" media=\"all\">\n"
+			. "<script id=\"asc-intro-js-before\">window.ASC_INTRO_CONFIG = %s;</script>\n"
+			. "<script id=\"asc-intro-js\" data-no-optimize=\"1\" data-no-defer=\"1\""
+			. " data-no-minify=\"1\" data-cfasync=\"false\" src=\"%s\"></script>\n",
+		$css,
+		wp_json_encode( $config ),
+		$js
+	);
+
+	return substr( $html, 0, $head_end ) . $tags . substr( $html, $head_end );
+}
+
+/**
  * Wtyczki optymalizujące (WP Rocket, LiteSpeed, Autoptimize, SG Optimizer,
  * Cloudflare Rocket Loader) domyślnie odraczają wszystkie skrypty. Ten musi
  * wykonać się w <head>, zanim strona się wyrysuje — inaczej treść serwisu
