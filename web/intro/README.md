@@ -37,7 +37,7 @@ zachowuje się nad treścią serwisu.
 
 1. Pobierz `wordpress/asc-intro.zip`.
 2. Panel WP → **Wtyczki → Dodaj nową → Wyślij wtyczkę na serwer** → wybierz plik → **Zainstaluj**.
-3. **Włącz wtyczkę.** To wszystko — animacja działa na całym serwisie.
+3. **Włącz wtyczkę.** To wszystko — animacja wita gościa na stronie głównej.
 
 Paczka waży ok. 1,5 MB. Jeśli hosting ma niższy limit wysyłki plików i panel
 odmówi przyjęcia archiwum, rozpakuj je i wgraj katalog `asc-intro/` przez FTP
@@ -60,10 +60,8 @@ Wtyczka nie ma ekranu ustawień; zachowanie zmienia się filtrami w
 `functions.php` motywu potomnego:
 
 ```php
-// Animacja tylko na stronie głównej
-add_filter( 'asc_intro_should_load', function () {
-    return is_front_page();
-} );
+// Animacja na całym serwisie, nie tylko na stronie głównej
+add_filter( 'asc_intro_should_load', '__return_true' );
 
 // Raz na dobę zamiast raz na wizytę
 add_filter( 'asc_intro_config', function ( $config ) {
@@ -127,6 +125,8 @@ własnej animacji nagłówka dopiero po intro.
 
 ## Kiedy animacja się nie wyświetla (celowo)
 
+- poza stroną główną — animacja wita przy wejściu na serwis, a nie przy każdym
+  przejściu na podstronę czy trafieniu na 404 (zmiana: filtr `asc_intro_should_load`)
 - gdy była już pokazana w tej sesji (albo dobie — zależnie od `frequency`)
 - przy systemowym ustawieniu **ogranicz animacje** (`prefers-reduced-motion`)
 - dla robotów wyszukiwarek i narzędzi pomiaru wydajności (Googlebot, Lighthouse,

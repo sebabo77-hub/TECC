@@ -21,10 +21,18 @@ define( 'ASC_INTRO_VERSION', '1.0.0' );
 /**
  * Czy na tym żądaniu w ogóle wpinać animację?
  *
+ * Domyślnie tylko strona główna — animacja wita gościa przy wejściu na serwis,
+ * a nie przy każdym przejściu na podstronę czy trafieniu na 404.
+ *
  * Filtry do zmiany zachowania (np. w functions.php motywu potomnego):
  *
- *   // tylko strona główna
- *   add_filter( 'asc_intro_should_load', function ( $load ) { return is_front_page(); } );
+ *   // na całym serwisie (poprzednie zachowanie)
+ *   add_filter( 'asc_intro_should_load', '__return_true' );
+ *
+ *   // strona główna oraz landing Wrocław
+ *   add_filter( 'asc_intro_should_load', function ( $load ) {
+ *       return $load || 0 === strpos( $_SERVER['REQUEST_URI'], '/strzelnica-wroclaw' );
+ *   } );
  *
  *   // nie pokazuj zalogowanym redaktorom
  *   add_filter( 'asc_intro_should_load', function ( $load ) { return $load && ! is_user_logged_in(); } );
@@ -45,7 +53,9 @@ function asc_intro_should_load() {
 		return false;
 	}
 
-	return (bool) apply_filters( 'asc_intro_should_load', true );
+	// Tylko wejście na stronę główną. is_front_page() działa zarówno dla
+	// statycznej strony startowej, jak i dla listy wpisów na starcie.
+	return (bool) apply_filters( 'asc_intro_should_load', is_front_page() );
 }
 
 /**
