@@ -65,6 +65,12 @@
   }
   if (cfg.basePath.charAt(cfg.basePath.length - 1) !== '/') cfg.basePath += '/';
 
+  // Nazwy plikow sa doklejane do basePath, ale adres absolutny (CDN, inna
+  // domena, data:) zostawiamy bez zmian.
+  function resolve(name) {
+    return /^(?:[a-z][a-z0-9+.-]*:|\/\/|\/)/i.test(name) ? name : cfg.basePath + name;
+  }
+
   /* --- Pamiec (bezpieczna w trybie prywatnym) ---------------------------- */
 
   function store(kind, key, value) {
@@ -122,7 +128,7 @@
     var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
     var slow = !!(conn && (conn.saveData || /(^|-)(2g|3g)$/.test(conn.effectiveType || '')));
     var narrow = Math.min(window.innerWidth || 0, window.innerHeight || 0) <= 520;
-    return cfg.basePath + (slow || narrow ? cfg.videoLight : cfg.videoFull);
+    return resolve(slow || narrow ? cfg.videoLight : cfg.videoFull);
   }
 
   /* --- Budowa nakladki ---------------------------------------------------- */
@@ -151,7 +157,7 @@
   var video = document.createElement('video');
   video.className = 'asc-intro__video';
   video.src = pickSource();
-  video.poster = cfg.basePath + cfg.poster;
+  video.poster = resolve(cfg.poster);
   video.muted = true;
   video.defaultMuted = true;
   video.autoplay = true;
